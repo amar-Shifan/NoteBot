@@ -1,7 +1,26 @@
 import { useEffect, useState } from 'react'
 import { ask, deleteDocument, getDocuments, uploadPdf, type Doc, type Source } from './api'
 import Markdown from 'react-markdown'
+import {
+  AlertCircle,
+  ArrowUp,
+  BookOpen,
+  ChevronDown,
+  FileText,
+  MessageCircle,
+  Search,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react'
 import './App.css'
+
+// Purely visual: example questions shown in the empty state
+const EXAMPLES = [
+  'How do I keep a user logged in?',
+  'What is a closure?',
+  'Why does setTimeout run after a promise?',
+]
 
 export default function App() {
   const [docs, setDocs] = useState<Doc[]>([])
@@ -64,62 +83,174 @@ export default function App() {
   const uniqueSources = [...new Map(sources.map((s) => [`${s.source}#${s.page}`, s])).values()]
 
   return (
-    <div className="page">
-      <h1>📚 NoteBot</h1>
-      <p className="sub">Upload your notes, then ask questions about them.</p>
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo-mark" aria-hidden="true">
+            <BookOpen size={18} strokeWidth={2.25} />
+          </span>
+          <span className="brand-name">NoteBot</span>
+        </div>
+        <p className="topbar-sub">Upload your notes, then ask questions about them.</p>
+      </header>
 
-      <section className="card">
-        <h2>Your notes</h2>
-        <label className="upload">
-          {uploading ? 'Reading and embedding…' : '＋ Upload a PDF'}
-          <input type="file" accept="application/pdf" onChange={onUpload} disabled={uploading} hidden />
-        </label>
-        {docs.length === 0 && <p className="muted">No notes yet.</p>}
-        <ul className="docs">
-          {docs.map((d) => (
-            <li key={d.source}>
-              <span>📄 {d.source}</span>
-              <span className="muted">{d.chunks} chunks</span>
-              <button className="link" onClick={() => onDelete(d.source)}>Delete</button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <main className="layout">
+        <aside className="card sidebar">
+          <div className="card-head">
+            <h2>Your notes</h2>
+            {docs.length > 0 && <span className="count">{docs.length}</span>}
+          </div>
 
-      <section className="card">
-        <h2>Ask</h2>
-        <form onSubmit={onAsk} className="ask">
-          <select value={selected} onChange={(e) => setSelected(e.target.value)}>
-            <option value="">All notes</option>
+          <label className={`dropzone${uploading ? ' is-busy' : ''}`}>
+            {uploading ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                <span className="dz-title">Reading and embedding…</span>
+                <span className="dz-help">This can take a few seconds</span>
+              </>
+            ) : (
+              <>
+                <span className="dz-icon" aria-hidden="true">
+                  <UploadCloud size={22} />
+                </span>
+                <span className="dz-title">Upload a PDF</span>
+                <span className="dz-help">PDF up to 10 MB</span>
+              </>
+            )}
+            <input type="file" accept="application/pdf" onChange={onUpload} disabled={uploading} hidden />
+          </label>
+
+          {docs.length === 0 && <p className="muted empty-docs">No notes yet.</p>}
+          <ul className="docs">
             {docs.map((d) => (
-              <option key={d.source} value={d.source}>{d.source}</option>
+              <li key={d.source} className={`doc${selected === d.source ? ' is-active' : ''}`}>
+                <span className="doc-icon" aria-hidden="true">
+                  <FileText size={18} />
+                </span>
+                <span className="doc-text">
+                  <span className="doc-name" title={d.source}>{d.source}</span>
+                  <span className="doc-meta">{d.chunks} chunks</span>
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn danger"
+                  onClick={() => onDelete(d.source)}
+                  aria-label={`Delete ${d.source}`}
+                  title="Delete"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </li>
             ))}
-          </select>
-          <input
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="e.g. How do I keep a user logged in?"
-          />
-          <button disabled={asking || docs.length === 0}>{asking ? 'Thinking…' : 'Ask'}</button>
-        </form>
+          </ul>
+        </aside>
 
-        {error && <p className="error">{error}</p>}
-        {(answer || asking) && (
-          <div className="answer">
-            <Markdown>{answer}</Markdown>
-            {asking && <span className="cursor">▍</span>}
+        <section className="card chat">
+          <div className="card-head chat-head">
+            <h2>Ask your notes</h2>
+            <span className="scope">
+              <Search size={14} aria-hidden="true" />
+              {selected || 'All notes'}
+            </span>
           </div>
-        )}
-        {uniqueSources.length > 0 && (
-          <div className="sources">
-            {uniqueSources.map((s) => (
-              <span key={`${s.source}#${s.page}`} className="chip">
-                {s.source} · p.{s.page}
-              </span>
-            ))}
+
+          <div className="chat-body">
+            {error && (
+              <div className="error" role="alert">
+                <AlertCircle size={18} aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {!answer && !asking ? (
+              <div className="empty">
+                <div className="illustration" aria-hidden="true">
+                  <span className="blob" />
+                  <span className="paper paper-back" />
+                  <span className="paper paper-front">
+                    <i /><i /><i />
+                  </span>
+                  <span className="bubble-badge">
+                    <MessageCircle size={20} />
+                  </span>
+                  <Sparkles className="spark" size={18} />
+                </div>
+                <h3>Ask anything about your notes</h3>
+                <p className="muted">Pick an example or type your own question below.</p>
+                <div className="pills">
+                  {EXAMPLES.map((q) => (
+                    <button type="button" key={q} className="pill" onClick={() => setQuestion(q)}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="thread">
+                {question.trim() && <div className="q-bubble">{question}</div>}
+                <div className="answer-row">
+                  <span className="avatar" aria-hidden="true">
+                    <Sparkles size={16} />
+                  </span>
+                  <div className="answer">
+                    {asking && !answer ? (
+                      <div className="thinking" aria-live="polite">
+                        <span className="shimmer">Thinking…</span>
+                        <span className="shimmer-line" />
+                        <span className="shimmer-line short" />
+                      </div>
+                    ) : (
+                      <div className="markdown">
+                        <Markdown>{answer}</Markdown>
+                        {asking && <span className="cursor">▍</span>}
+                      </div>
+                    )}
+                    {uniqueSources.length > 0 && (
+                      <div className="sources">
+                        {uniqueSources.map((s) => (
+                          <span key={`${s.source}#${s.page}`} className="chip">
+                            <FileText size={13} aria-hidden="true" />
+                            {s.source} · p.{s.page}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </section>
+
+          <form onSubmit={onAsk} className="ask-bar">
+            <div className="ask-pill">
+              <label className="filter">
+                <span className="sr-only">Search in</span>
+                <select value={selected} onChange={(e) => setSelected(e.target.value)}>
+                  <option value="">All notes</option>
+                  {docs.map((d) => (
+                    <option key={d.source} value={d.source}>{d.source}</option>
+                  ))}
+                </select>
+                <ChevronDown size={14} className="filter-caret" aria-hidden="true" />
+              </label>
+              <input
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="e.g. How do I keep a user logged in?"
+                aria-label="Your question"
+              />
+              <button
+                className="send"
+                disabled={asking || docs.length === 0}
+                aria-label={asking ? 'Thinking…' : 'Ask'}
+                title={asking ? 'Thinking…' : 'Ask'}
+              >
+                {asking ? <span className="spinner light" aria-hidden="true" /> : <ArrowUp size={18} strokeWidth={2.5} />}
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
     </div>
   )
 }
