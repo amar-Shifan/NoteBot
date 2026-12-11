@@ -19,3 +19,6 @@ h2 { margin: 0 0 12px; font-size: 18px; }
 .sources { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: #e9fbf7; color: #137a68; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
 .error { color: #e5484d; }
+.answer p { margin: 0 0 10px; }
+.answer p:last-of-type { margin-bottom: 0; }
+.answer ul { margin: 0 0 10px; padding-left: 20px; }

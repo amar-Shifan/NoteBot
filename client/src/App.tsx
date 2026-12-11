@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ask, deleteDocument, getDocuments, uploadPdf, type Doc, type Source } from './api'
+import Markdown from 'react-markdown'
 import './App.css'
 
 export default function App() {
@@ -105,7 +106,7 @@ export default function App() {
         {error && <p className="error">{error}</p>}
         {(answer || asking) && (
           <div className="answer">
-            {answer}
+            <Markdown>{answer}</Markdown>
             {asking && <span className="cursor">▍</span>}
           </div>
         )}
