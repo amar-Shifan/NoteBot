@@ -1,0 +1,21 @@
+.page { max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #1f1a3d; }
+h1 { margin: 0; font-size: 32px; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+.sub, .muted { color: #6b6690; }
+.card { background: #fff; border: 1px solid #e6e1ff; border-radius: 16px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 10px #5b3df512; }
+.upload { display: inline-block; background: #5b3df5; color: #fff; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.docs { list-style: none; padding: 0; margin: 12px 0 0; }
+.docs li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #f0edff; }
+.docs li span:first-child { flex: 1; }
+.link { background: none; border: none; color: #e5484d; cursor: pointer; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; }
+.ask input, .ask select { padding: 10px 12px; border: 1px solid #d9d3ff; border-radius: 10px; font-size: 15px; }
+.ask button { background: #5b3df5; color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+.ask button:disabled { opacity: .5; cursor: default; }
+.answer { margin-top: 16px; white-space: pre-wrap; line-height: 1.6; background: #f7f5ff; padding: 14px 16px; border-radius: 12px; }
+.cursor { animation: blink 1s steps(1) infinite; color: #5b3df5; }
+@keyframes blink { 50% { opacity: 0; } }
+.sources { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: #e9fbf7; color: #137a68; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.error { color: #e5484d; }
