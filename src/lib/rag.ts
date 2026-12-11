@@ -15,7 +15,7 @@ const prompt = ChatPromptTemplate.fromMessages([
     `You are NoteBot, a study helper.
 Answer the question using ONLY the context below.
 If the answer is not in the context, say "I couldn't find that in your notes."
-Keep it short and simple. After each fact, cite its source like [page 3].
+Keep it short and simple. After each fact, cite its source like [notes.pdf, page 3].
 
 Context:
 {context}`,
